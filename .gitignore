@@ -23,3 +23,6 @@ coverage.out
 Thumbs.db
 .vscode/
 .idea/
+
+# Local-only documentation
+document/DATABASE_SQL.md
