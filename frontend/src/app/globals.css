@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --color-ink: #071b2b;
+  --color-accent: #167d8d;
+  --color-accent-hover: #116471;
+  --color-aqua: #b9e4e8;
+  --color-base: #eeeeee;
+  --color-surface: #ffffff;
+  --color-muted: #64748b;
+  --color-border: #dde3e7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #eeeeee;
+  color: #071b2b;
+  min-height: 100%;
+}
+
+/* Custom scrollbar lembut untuk tabel horizontal di layar kecil */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

@@ -1,0 +1,25 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+
+# Go / Backend
+backend/bin/
+*.exe
+*.out
+coverage.out
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
