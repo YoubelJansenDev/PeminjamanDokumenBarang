@@ -1,45 +1,60 @@
-# Titip (`titip.`)
+# Titip (Portal Peminjaman Dokumen & Barang)
 
-Portal internal berbasis web SaaS untuk mengelola **peminjaman dokumen penting** dan **peminjaman barang kantor** (seperti laptop, proyektor, kamera, dan perlengkapan rapat) dalam satu ruang kerja terpusat.
+**Titip (`titip.`)** adalah aplikasi web SaaS internal untuk mengelola **peminjaman dokumen penting** dan **peminjaman barang kantor** dengan tampilan korporat yang bersih, tenang, dan mudah dipindai (**`#071B2B`**, **`#167D8D`**, **`#B9E4E8`**, dengan warna dasar **`#EEEEEE`**).
+
+> **Konsep Utama:** Titip dirancang untuk perusahaan pengelola arsip dan aset (sub-induk) agar seluruh alur peminjaman berkas fisik (**SOP, kontrak, kebijakan, panduan**) serta barang kantor (**laptop, proyektor, kamera, perangkat rapat**) tercatat terpusat dalam satu ruang kerja. Karyawan dapat memeriksa **ketersediaan stok secara real-time** dan mengajukan peminjaman mandiri, sementara admin inventaris meninjau, **menyetujui/menolak dengan alasan wajib**, serta memantau serah terima hingga pengembalian.
+
+---
+
+## Preview Desain UI
+
+| Halaman Masuk (Split-Screen Login) | Portal Karyawan — Beranda |
+| :---: | :---: |
+| ![Titip Login](design/mockups/01-login.png) | ![Titip Beranda Karyawan](design/mockups/02-karyawan-beranda.png) |
+
+| Portal Karyawan — Pinjam Dokumen | Portal Karyawan — Pinjam Barang |
+| :---: | :---: |
+| ![Titip Pinjam Dokumen](design/mockups/03-karyawan-pinjam-dokumen.png) | ![Titip Pinjam Barang](design/mockups/04-karyawan-pinjam-barang.png) |
+
+| Panel Admin — Permintaan Dokumen | Panel Admin — Permintaan Barang |
+| :---: | :---: |
+| ![Titip Permintaan Dokumen](design/mockups/05-admin-permintaan-dokumen.png) | ![Titip Permintaan Barang](design/mockups/06-admin-permintaan-barang.png) |
+
+| Panel Admin — Modal Tolak Permintaan | Panel Admin — Ketersediaan Inventaris |
+| :---: | :---: |
+| ![Titip Modal Tolak](design/mockups/07-admin-modal-tolak.png) | ![Titip Ketersediaan Inventaris](design/mockups/08-admin-ketersediaan.png) |
 
 ---
 
 ## Fitur Utama
 
-### Portal Karyawan
-- **Beranda:** Ringkasan KPI (*Menunggu persetujuan*, *Sedang dipinjam*, *Selesai*), tombol cepat pengajuan, dan tabel riwayat peminjaman terbaru.
-- **Pinjam Dokumen & Pinjam Barang:** Formulir pengajuan terpisah dengan informasi **ketersediaan stok real-time**, validasi tanggal & jumlah, serta lokasi pengambilan aset.
-- **Detail Pengajuan:** Pantau status (`Menunggu`, `Disetujui`, `Dipinjam`, `Selesai`, `Ditolak`, `Dibatalkan`), lihat alasan penolakan dari admin, atau batalkan pengajuan yang masih menunggu.
-
-### Panel Admin Inventaris
-- **Permintaan Dokumen & Permintaan Barang:** Tampilan *master-detail* 2 kolom dengan pencarian, filter status, dan paginasi.
-- **Persetujuan & Penolakan Atomik:**
-  - **Setujui:** Mereservasi stok secara aman menggunakan transaksi PostgreSQL (`SELECT ... FOR UPDATE`).
-  - **Tolak:** Membuka modal wajib isi **Alasan penolakan** yang langsung terlihat oleh pemohon.
-  - **Serah Terima & Pengembalian:** Perbarui status ke *Dipinjam* lalu *Selesai* (stok otomatis kembali ke inventaris).
-- **Ketersediaan Inventaris:** Ringkasan KPI stok dokumen & barang, pencarian aset, tabel terpisah *Dokumen* & *Barang*, serta fitur tambah/edit aset dan stok.
+- **Portal Karyawan & Routing Otomatis Berbasis Peran:** Setelah masuk melalui halaman login split-screen, karyawan otomatis diarahkan ke **Beranda** (`/dashboard`) sementara admin inventaris diarahkan ke **Panel Admin** (`/admin/requests/documents`).
+- **Ringkasan KPI & Peminjaman Terbaru:** Beranda menampilkan 3 kartu KPI (**Menunggu persetujuan**, **Sedang dipinjam**, **Selesai**), tombol cepat pengajuan, serta daftar pengajuan terakhir yang dapat diklik untuk melihat detail maupun alasan penolakan.
+- **Formulir Pinjam Dokumen & Barang Terpisah:** Menampilkan panel **Ketersediaan saat ini** secara real-time (kode aset, kategori, rasio stok `tersedia / total`, status `Tersedia`/`Stok rendah`/`Habis`), validasi tanggal & jumlah di server, serta info lokasi pengambilan.
+- **Master-Detail Permintaan Admin:** Tampilan 2 kolom terpisah untuk **Permintaan dokumen** (`PM-D-xxxx`) dan **Permintaan barang** (`PM-B-xxxx`), lengkap dengan pencarian, filter status, dan paginasi.
+- **Alur Status Lengkap & Alasan Penolakan Wajib:** Admin dapat **Menyetujui** (mereservasi stok secara atomik), **Menolak** melalui modal khusus dengan **Alasan penolakan** wajib yang terlihat oleh pemohon, menandai **Dipinjam (Serah Terima)**, dan menandai **Selesai (Dikembalikan)** agar stok kembali otomatis.
+- **Manajemen Ketersediaan Inventaris:** Kartu KPI ketersediaan dokumen & barang, pencarian aset, dua tabel terpisah (**Dokumen** dan **Barang**), serta fitur tambah/edit aset dan stok.
 
 ---
 
 ## Tech Stack
 
-| Layer | Teknologi |
-|---|---|
-| **Frontend** | Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide React |
-| **Backend** | Go (Golang), Chi Router (`chi/v5`), `validator/v10`, `log/slog` |
-| **Database** | PostgreSQL (`jackc/pgx/v5` connection pool, parameterized queries) |
-| **Keamanan** | Argon2id, JWT (`HttpOnly` + `SameSite=Lax` + `Secure` Cookie), Double-Submit CSRF, Rate Limiter |
+| Layer | Teknologi | Keterangan |
+| :--- | :--- | :--- |
+| **Frontend** | **Next.js (App Router)** | React, TypeScript strict, Tailwind CSS (`#EEEEEE` base), `lucide-react`, `Plus Jakarta Sans` |
+| **Backend REST API** | **Golang** | `chi/v5`, `pgx/v5`, `validator/v10`, `golang-jwt/jwt/v5`, `golang.org/x/crypto/argon2`, `log/slog` |
+| **Database** | **PostgreSQL** | Dikelola manual via **DBeaver**, parameterized queries `$1, $2, ...`, transaksi ACID `SELECT ... FOR UPDATE` |
 
 ---
 
-## Sorotan Keamanan
+## Fondasi Keamanan
 
-- **Argon2id Password Hashing:** Kata sandi di-hash menggunakan Argon2id dengan salt acak dan verifikasi *constant-time*.
-- **Proteksi Sesi & CSRF:** Access token & refresh token disimpan di cookie `HttpOnly` (bukan `localStorage`), dengan rotasi refresh token dan verifikasi header `X-CSRF-Token` pada seluruh metode perubahan data.
-- **Anti-IDOR & Tenant Isolation:** Seluruh query PostgreSQL memfilter `company_id` dan `user_id` dari sesi server, bukan dari payload client.
-- **Transaksi Stok Atomik:** Operasi persetujuan dan pengembalian menggunakan row-level locking (`SELECT ... FOR UPDATE`) untuk mencegah bentrok stok.
-- **Rate Limiting & CORS Terkunci:** Pembatasan percobaan gagal pada endpoint login dan reset kata sandi, serta CORS terkunci ke origin `FRONTEND_URL`.
-- **Parameterized Queries & Safe Logging:** Seluruh query menggunakan placeholder `$1, $2, ...`, tidak mencatat kata sandi/token/cookie ke log, dan menyembunyikan stack trace pada error produksi.
+Seluruh sistem dibangun mengacu pada *Checklist Pra-Peluncuran Aplikasi Web* (terdokumentasi di `document/ARCHITECTURE.md`):
+- **Password Hashing:** **Argon2id** (`m=64MB`, `t=3`, `p=2`) dengan salt kriptografis acak per pengguna & verifikasi *constant-time*.
+- **Autentikasi & Proteksi Sesi:** Access Token **JWT** berumur pendek (15 menit) + rotasi Refresh Token disimpan pada cookie **`HttpOnly`**, **`SameSite=Lax`**, dan **`Secure`** (produksi), serta verifikasi double-submit **`X-CSRF-Token`** pada seluruh metode perubahan data (`POST`, `PUT`, `PATCH`, `DELETE`).
+- **Anti-IDOR & Tenant Isolation:** Setiap query SQL memfilter `company_id` dan `user_id` dari sesi server, bukan dari payload client, dengan perubahan stok dilakukan dalam transaksi row-locked (`FOR UPDATE`).
+- **Proteksi API:** Rate limiting pada endpoint autentikasi (`429 Too Many Requests`), CORS whitelist ketat ke `FRONTEND_URL`, parameterized queries 100% (anti SQL Injection), HTTP Security Headers (`HSTS`, `CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`), safe JSON logging (tanpa password/token/cookie), serta pesan error ramah tanpa stack trace.
+- **Secret Hygiene:** File `.env`, `.env.local`, dan skema database lokal `document/DATABASE_SQL.md` diblokir di `.gitignore` dan tidak disertakan di repositori.
 
 ---
 
@@ -47,78 +62,44 @@ Portal internal berbasis web SaaS untuk mengelola **peminjaman dokumen penting**
 
 ```text
 peminjamandokumen/
-├── backend/              # REST API Golang (handler -> service -> repository)
-│   ├── cmd/api/          # Entrypoint HTTP server
-│   ├── cmd/seed/         # Seeder akun & data contoh khusus development
-│   ├── internal/         # Config, database, security, middleware, model, repo, service, handler, worker
-│   └── .env.example      # Template variabel lingkungan backend
-├── frontend/             # Aplikasi Next.js (App Router)
-│   ├── src/app/          # Halaman auth, portal karyawan, dan panel admin
-│   ├── src/components/   # Komponen UI reusable (layout, badge, modal, skeleton)
-│   ├── src/hooks/        # Auth context & hooks
-│   ├── src/lib/          # API client wrapper (CSRF + auto-refresh) & formatter
-│   └── .env.example      # Template variabel lingkungan frontend
-├── document/             # Dokumentasi produk & arsitektur
-│   ├── PRD.md            # Spesifikasi produk & fitur
-│   ├── DESIGN_SYSTEM.md  # Palet warna, tipografi & panduan komponen UI
-│   └── ARCHITECTURE.md   # Arsitektur sistem, alur data & kontrak REST API
-└── AGENTS.md             # Panduan kerja & aturan keamanan proyek
+├── backend/            # Golang REST API (handler -> service -> repository) & CLI seeder Argon2id
+├── frontend/           # Next.js App Router (Portal Karyawan, Panel Admin, & Autentikasi)
+├── design/
+│   └── mockups/        # 8 screenshot desain UI (login hingga halaman ketersediaan admin)
+├── document/           # PRD.md, DESIGN_SYSTEM.md, ARCHITECTURE.md, AGENTS.md
+└── AGENTS.md           # Panduan kerja & aturan keamanan AI coding agent
 ```
 
 ---
 
 ## Menjalankan Secara Lokal
 
-### 1. Prasyarat
-- **Go** `1.23+`
-- **Node.js** `20+` & `npm`
-- **PostgreSQL** `15+`
+### 1. Backend (Golang)
+Salin `backend/.env.example` menjadi `backend/.env`, isi konfigurasi PostgreSQL serta `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET` minimal 32 karakter, lalu jalankan:
 
-### 2. Konfigurasi Backend (Golang)
-```bash
+```powershell
 cd backend
-cp .env.example .env
-# Sesuaikan DATABASE_URL, JWT_ACCESS_SECRET, dan JWT_REFRESH_SECRET pada file .env
 go mod tidy
+go test ./...
 go run ./cmd/api
 ```
-Backend berjalan secara default di `http://localhost:8080`.
 
-*(Opsional, khusus development)* Untuk mengisi akun demo dengan hash Argon2id:
-```bash
+*(Opsional, khusus development)* Untuk mengisi akun demo ber-hash Argon2id dan sampel pengajuan:
+
+```powershell
+cd backend
 go run ./cmd/seed
 ```
 
-### 3. Konfigurasi Frontend (Next.js)
-```bash
+### 2. Frontend (Next.js)
+Salin `frontend/.env.example` menjadi `frontend/.env.local` (pastikan `NEXT_PUBLIC_API_URL` mengarah ke `http://localhost:8080/api/v1`), lalu jalankan:
+
+```powershell
 cd frontend
-cp .env.example .env.local
-# Pastikan NEXT_PUBLIC_API_URL mengarah ke backend (default: http://localhost:8080/api/v1)
 npm install
-npm run dev
-```
-Frontend berjalan di `http://localhost:3000`.
-
----
-
-## Pengujian & Pemeriksaan
-
-```bash
-# Backend
-cd backend
-go test ./...
-go build ./cmd/api
-
-# Frontend
-cd frontend
 npm run lint
 npm run build
-npm audit --omit=dev
+npm run dev
 ```
 
----
-
-## Dokumentasi Terkait
-- [Product Requirements Document (`document/PRD.md`)](document/PRD.md)
-- [Design System (`document/DESIGN_SYSTEM.md`)](document/DESIGN_SYSTEM.md)
-- [Architecture & REST API (`document/ARCHITECTURE.md`)](document/ARCHITECTURE.md)
+Buka `http://localhost:3000` di browser Anda.
